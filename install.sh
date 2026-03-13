@@ -3,7 +3,7 @@
 
 set -e
 
-REPO_URL="https://raw.githubusercontent.com/mr-Abdrahimov/luci-podkop-subscribe/main"
+REPO_URL="https://raw.githubusercontent.com/dzrbelka/luci/main"
 BASE_URL="${REPO_URL}/files"
 
 echo "=========================================="
@@ -17,13 +17,6 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
-# Проверка установки Podkop
-if ! opkg list-installed | grep -qE "^(podkop|luci-app-podkop) "; then
-    echo "Ошибка: Podkop не установлен"
-    echo "Сначала установите Podkop: opkg install podkop"
-    exit 1
-fi
-
 # Проверка наличия section.js
 if [ ! -f /www/luci-static/resources/view/podkop/section.js ] && [ ! -f /overlay/upper/www/luci-static/resources/view/podkop/section.js ]; then
     echo "Предупреждение: Файл интерфейса Podkop LuCI не найден"
@@ -34,8 +27,8 @@ fi
 # Проверка установки wget
 if ! command -v wget >/dev/null 2>&1; then
     echo "Установка wget..."
-    opkg update >/dev/null 2>&1 || true
-    opkg install wget || {
+    apk update >/dev/null 2>&1 || true
+    apk add wget || {
         echo "Ошибка: Не удалось установить wget"
         exit 1
     }
@@ -192,18 +185,18 @@ if [ "$INSTALL_XRAY" = "y" ]; then
     echo "Шаг 4: Установка xray-core..."
 
     # Проверка установки xray-core
-    if opkg list-installed | grep -q "^xray-core "; then
+    if apk list | grep -q "^xray-core "; then
         echo "  ✓ xray-core уже установлен"
     else
         echo "  - Обновление списка пакетов..."
-        opkg update >/dev/null 2>&1 || {
+        apk update >/dev/null 2>&1 || {
             echo "  ⚠ Предупреждение: Не удалось обновить список пакетов, продолжаем..."
         }
         
         echo "  - Установка xray-core..."
-        opkg install xray-core || {
+        apk add xray-core || {
             echo "  ⚠ Предупреждение: Не удалось автоматически установить xray-core"
-            echo "  Установите вручную: opkg update && opkg install xray-core"
+            echo "  Установите вручную: apk update && apk add xray-core"
         }
     fi
 
@@ -265,7 +258,7 @@ else
     echo ""
     echo "Шаг 4-6: Установка Xray пропущена"
     echo "  ℹ Режим 'Конфигурация Outbound' не будет доступен"
-    echo "  ℹ Вы можете установить Xray позже вручную: opkg install xray-core"
+    echo "  ℹ Вы можете установить Xray позже вручную: apk add xray-core"
     XRAY_INSTALLED="no"
 fi
 
@@ -318,7 +311,7 @@ echo ""
 if [ "$XRAY_INSTALLED" = "no" ]; then
     echo "Примечание:"
     echo "  Для использования режима 'Конфигурация Outbound' с XHTTP установите Xray:"
-    echo "    opkg update && opkg install xray-core"
+    echo "    apk update && apk add xray-core"
     echo "  Затем создайте init-скрипт или запустите установку плагина заново."
     echo ""
 fi
